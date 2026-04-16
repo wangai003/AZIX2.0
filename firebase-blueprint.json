@@ -1,0 +1,252 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user profile in the Community Hub",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "address": { "type": "string", "description": "Wallet address" },
+        "displayName": { "type": "string", "description": "User's display name" },
+        "photoURL": { "type": "string", "description": "Avatar URL" },
+        "status": { "type": "string", "enum": ["online", "offline", "idle"] },
+        "lastSeen": { "type": "number", "description": "Timestamp of last activity" }
+      },
+      "required": ["uid", "address", "displayName"]
+    },
+    "Community": {
+      "title": "Community",
+      "description": "A group or DAO community",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "icon": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "members": { "type": "array", "items": { "type": "string" } },
+        "roles": { 
+          "type": "object", 
+          "description": "Map of role names to permissions",
+          "properties": {
+            "admin": { "type": "array", "items": { "type": "string" } },
+            "moderator": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "channelIds": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["name", "ownerId"]
+    },
+    "Channel": {
+      "title": "Channel",
+      "description": "A text channel within a community",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "communityId": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["text", "voice"] }
+      },
+      "required": ["communityId", "name"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A chat message",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "senderId": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "channelId": { "type": "string", "description": "Optional for community messages" },
+        "receiverId": { "type": "string", "description": "Optional for DMs" },
+        "reactions": { "type": "object" },
+        "transaction": { "type": "object" }
+      },
+      "required": ["senderId", "text", "timestamp"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "A long-form post in a community",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "authorId": { "type": "string" },
+        "communityId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "preview": { "type": "string" },
+        "isMonetized": { "type": "boolean" },
+        "price": { "type": "string", "description": "Minimum tip if monetized" },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["authorId", "communityId", "title", "content"]
+    },
+    "ArticleAccess": {
+      "title": "ArticleAccess",
+      "description": "Record of a user tipping to unlock an article",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "articleId": { "type": "string" },
+        "expiresAt": { "type": "number" }
+      },
+      "required": ["userId", "articleId", "expiresAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Core escrow transaction record",
+      "type": "object",
+      "properties": {
+        "buyerId": { "type": "string", "description": "Wallet address of the buyer" },
+        "vendorId": { "type": "string", "description": "Wallet address of the vendor" },
+        "siteId": { "type": "string", "description": "ID of the vendor site initiating the transaction" },
+        "amount": { "type": "number", "description": "Amount in USD" },
+        "usdcAmount": { "type": "number", "description": "Converted amount in USDC" },
+        "status": { "type": "string", "enum": ["pending", "locked", "shipped", "delivered", "confirmed", "released", "disputed"] },
+        "vendorType": { "type": "string", "enum": ["product", "service"] },
+        "serviceSubType": { "type": "string", "description": "Optional sub-category for service vendors" },
+        "contractAddress": { "type": "string", "description": "Polygon smart contract address" },
+        "escrowExpiry": { "type": "number", "description": "Auto-release deadline timestamp" },
+        "createdAt": { "type": "number", "description": "Creation time timestamp" },
+        "releasedAt": { "type": "number", "description": "Nullable, release time timestamp" }
+      },
+      "required": ["buyerId", "vendorId", "amount", "status"]
+    },
+    "Dispute": {
+      "title": "Dispute",
+      "description": "Escrow dispute record",
+      "type": "object",
+      "properties": {
+        "transactionId": { "type": "string" },
+        "openedBy": { "type": "string", "enum": ["buyer", "vendor"] },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["under_review", "resolved", "escalated"] },
+        "aiRecommendation": { "type": "object" },
+        "adminRuling": { "type": "string" },
+        "rulingSplit": { "type": "object" }
+      },
+      "required": ["transactionId", "openedBy", "reason", "status"]
+    },
+    "VendorProfile": {
+      "title": "Vendor Profile",
+      "description": "Profile for product or service vendors",
+      "type": "object",
+      "properties": {
+        "vendorType": { "type": "string", "enum": ["product", "service"] },
+        "serviceCategories": { "type": "array", "items": { "type": "string" } },
+        "businessName": { "type": "string" },
+        "kycTier": { "type": "integer", "enum": [0, 1, 2, 3] },
+        "isActive": { "type": "boolean" },
+        "totpSecret": { "type": "string", "description": "Encrypted TOTP secret for 2FA" }
+      }
+    },
+    "VendorSite": {
+      "title": "Vendor Site",
+      "description": "Third-party websites integrated with TrustLock",
+      "type": "object",
+      "properties": {
+        "vendorId": { "type": "string" },
+        "platform": { "type": "string", "enum": ["shopify", "woocommerce", "custom"] },
+        "url": { "type": "string" },
+        "apiKeyEncrypted": { "type": "string" },
+        "webhookSecret": { "type": "string" },
+        "isActive": { "type": "boolean" }
+      }
+    },
+    "Milestone": {
+      "title": "Milestone",
+      "description": "Payment milestones for service contracts",
+      "type": "object",
+      "properties": {
+        "transactionId": { "type": "string" },
+        "title": { "type": "string" },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "submitted", "approved", "released"] },
+        "proofUrls": { "type": "array", "items": { "type": "string" } },
+        "orderIndex": { "type": "integer" }
+      }
+    },
+    "MiningSession": {
+      "title": "Mining Session",
+      "description": "A 24-hour mining session record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "walletAddress": { "type": "string" },
+        "startTime": { "type": "number" },
+        "endTime": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "completed", "paid"] },
+        "earnedAmount": { "type": "number" },
+        "paid": { "type": "boolean" }
+      },
+      "required": ["userId", "walletAddress", "startTime", "endTime", "status"]
+    },
+    "MiningTransaction": {
+      "title": "Mining Transaction",
+      "description": "On-chain transfer record for mining rewards",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "txHash": { "type": "string" },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "failed"] },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "sessionId", "txHash", "amount", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "User profiles" },
+    "/communities/{communityId}": { "schema": "Community", "description": "Community metadata" },
+    "/communities/{communityId}/channels/{channelId}": { "schema": "Channel", "description": "Channels in a community" },
+    "/communities/{communityId}/channels/{channelId}/messages/{messageId}": { "schema": "Message", "description": "Channel messages" },
+    "/communities/{communityId}/articles/{articleId}": { "schema": "Article", "description": "Community articles" },
+    "/dms/{dmId}/messages/{messageId}": { "schema": "Message", "description": "Direct messages" },
+    "/articleAccess/{accessId}": { "schema": "ArticleAccess", "description": "Article access records" },
+    "/transactions/{transactionId}": { "schema": "Transaction", "description": "Escrow transactions" },
+    "/disputes/{disputeId}": { "schema": "Dispute", "description": "Transaction disputes" },
+    "/vendors/{vendorId}": { "schema": "VendorProfile", "description": "Vendor business profiles" },
+    "/vendors/{vendorId}/sites/{siteId}": { "schema": "VendorSite", "description": "Vendor external websites" },
+    "/transactions/{transactionId}/milestones/{milestoneId}": { "schema": "Milestone", "description": "Service milestones" },
+    "/mining_sessions/{sessionId}": { "schema": "MiningSession", "description": "User mining sessions" },
+    "/mining_transactions/{txId}": { "schema": "MiningTransaction", "description": "Token distribution transactions" }
+  },
+  "indexes": [
+    {
+      "collection": "mining_sessions",
+      "fields": [
+        { "field": "userId", "direction": "asc" },
+        { "field": "startTime", "direction": "desc" }
+      ],
+      "description": "Optimizes status endpoint queries for latest session"
+    },
+    {
+      "collection": "mining_sessions",
+      "fields": [
+        { "field": "userId", "direction": "asc" },
+        { "field": "status", "direction": "asc" }
+      ],
+      "description": "Optimizes active session checks and history queries"
+    },
+    {
+      "collection": "mining_sessions",
+      "fields": [
+        { "field": "status", "direction": "asc" }
+      ],
+      "description": "Optimizes stats endpoint for active miners count"
+    }
+  ]
+}

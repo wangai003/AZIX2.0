@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__ide__getDiagnostics",
+      "Bash(npx tsc:*)",
+      "Bash(xxd /Users/apple/projects/nexus-wallet/vite.config.ts)",
+      "WebFetch(domain:www.figma.com)"
+    ]
+  }
+}

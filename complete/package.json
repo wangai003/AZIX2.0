@@ -1,0 +1,20 @@
+{
+  "name": "akofa-mining-rewards",
+  "version": "0.1.0",
+  "description": "Hardhat smart contract project for Akofa Mining Rewards",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy": "hardhat run --network localhost scripts/deploy.ts"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "hh2",
+    "hardhat": "^2.16.0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^4.9.3",
+    "dotenv": "^16.3.1",
+    "ethers": "^6.11.1"
+  }
+}

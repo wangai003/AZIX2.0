@@ -1,0 +1,7 @@
+{
+  "name": "AZIX",
+  "description": "A secure, multichain custodial crypto wallet powered by Thirdweb for stablecoin payments and transfers.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
